@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# code-t: abre el editor con el Neovim del entorno conda "code-terminal".
+set -euo pipefail
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/code-t/conda-base"
+base="$(cat "$cache" 2>/dev/null || true)"
+# `conda info` tarda cerca de 1 s: se guarda y solo se repite si deja de valer.
+# Puede haber varios conda en el PC: vale el que tenga el entorno.
+if [[ ! -x "$base/envs/code-terminal/bin/nvim" ]]; then
+  for conda in "${CONDA_EXE:-conda}" conda "$HOME"/{miniconda3,miniforge3,anaconda3}/bin/conda; do
+    base="$("$conda" info --base 2>/dev/null)" || continue
+    [[ -x "$base/envs/code-terminal/bin/nvim" ]] || continue
+    mkdir -p "${cache%/*}"
+    printf '%s\n' "$base" > "$cache"
+    break
+  done
+fi
+entorno="$base/envs/code-terminal"
+if [[ ! -x "$entorno/bin/nvim" ]]; then
+  echo "code-t: no encuentro el entorno conda code-terminal con Neovim. Ejecuta install.sh." >&2
+  exit 1
+fi
+
+# Se guarda el entorno del usuario para pyright y la terminal integrada.
+export CODE_T_PATH="$PATH"
+CODE_T_PYTHON="$(command -v python3 || command -v python || true)"
+export CODE_T_PYTHON
+
+export PATH="$entorno/bin:$PATH"
+export CC="$entorno/bin/x86_64-conda-linux-gnu-cc"   # compila los colores de sintaxis
+export NVIM_APPNAME=code-t
+exec "$entorno/bin/nvim" "$@"
