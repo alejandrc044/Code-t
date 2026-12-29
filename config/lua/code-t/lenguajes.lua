@@ -28,7 +28,7 @@ M.servidores = {
   rust_analyzer = 'rust-analyzer', -- necesita tener Rust instalado (cargo)
   -- Go
   gopls = 'gopls',
-  clangd = 'clangd',               -- C y C++
+  clangd = false,                  -- C y C++; lo instala conda (mason no lo tiene para ARM)
   intelephense = 'intelephense',   -- PHP
   jdtls = false,                   -- Java; el enlace de mason está roto
 }

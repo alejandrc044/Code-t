@@ -44,7 +44,8 @@ paso "1/5 Entorno conda code-terminal"
 #   tree-sitter-cli  prepara los colores      python        para algunos servidores
 paquetes=('nvim>=0.12' nodejs git ripgrep fd-find c-compiler 'tree-sitter-cli>=0.26.1' python
           #   go-nocgo         lo necesita el de Go     jdtls         el servidor de Java
-          go-nocgo jdtls)  # servidores de Go y Java
+          #   clang-tools      trae clangd, el servidor de C y C++
+          go-nocgo jdtls clang-tools)  # servidores de Go, Java y C/C++
 # Si el entorno no existe, hay que crearlo...
 accion=create
 # ...y si ya existe, solo se instala lo que falte dentro.
@@ -59,14 +60,22 @@ paso "2/5 Portapapeles"
 if command -v wl-copy >/dev/null || command -v xclip >/dev/null; then
   # Sí: no hay que hacer nada.
   echo "Ya tienes wl-clipboard o xclip."
-# No: pide permiso antes de usar sudo.
-elif preguntar "Falta wl-clipboard. ¿Ejecuto 'sudo dnf install wl-clipboard'?"; then
-  # Solo con tu permiso, lo instala.
-  sudo dnf install wl-clipboard
-# Si dices que no, sigue igualmente.
 else
-  # Pero avisa de lo que no funcionará.
-  aviso "Sin wl-clipboard no podrás copiar y pegar con otros programas."
+  # No: busca el instalador de paquetes de tu distribución.
+  # apt = Ubuntu y Debian, dnf = Fedora, pacman = Arch, zypper = openSUSE.
+  # ${g%% *} es la primera palabra de cada opción (el nombre del programa).
+  instalar=''
+  for g in 'apt install' 'dnf install' 'pacman -S' 'zypper install'; do
+    if command -v "${g%% *}" >/dev/null; then instalar="sudo $g wl-clipboard"; break; fi
+  done
+  # Si lo encuentra, pide permiso antes de usar sudo, y solo entonces lo instala.
+  if [[ -n "$instalar" ]] && preguntar "Falta wl-clipboard. ¿Ejecuto '$instalar'?"; then
+    $instalar
+  # Si dices que no, o no lo encuentra, sigue igualmente.
+  else
+    # Pero avisa de lo que no funcionará.
+    aviso "Sin wl-clipboard (o xclip) no podrás copiar y pegar con otros programas."
+  fi
 fi
 
 # PASO 3: copiar la configuración a su sitio.
@@ -93,8 +102,13 @@ install -Dm755 "$proyecto/bin/code-t" "$HOME/.local/bin/code-t"
 case ":$PATH:" in
   # Sí está.
   *":$HOME/.local/bin:"*) echo "~/.local/bin está en el PATH." ;;
-  # No está: dice qué línea añadir.
-  *) aviso "Añade esto a ~/.bashrc:  export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
+  # No está: se ofrece a añadirlo al final de ~/.bashrc, que lee cada terminal nueva.
+  *) if preguntar "La terminal no encontrará code-t. ¿Añado ~/.local/bin al PATH en ~/.bashrc?"; then
+       echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
+       aviso "Hecho. Abre una terminal nueva para poder escribir code-t."
+     else
+       aviso "Añade esto a ~/.bashrc:  export PATH=\"\$HOME/.local/bin:\$PATH\""
+     fi ;;
 esac
 
 # PASO 5: descargar las piezas del editor.

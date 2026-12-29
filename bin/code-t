@@ -62,8 +62,9 @@ export CODE_T_PYTHON
 # Pone primero los programas del entorno: Node, git, ripgrep...
 # Solo cambia para code-t, no para tu terminal.
 export PATH="$entorno/bin:$PATH"
-# Qué compilador de C usar.
-export CC="$entorno/bin/x86_64-conda-linux-gnu-cc"   # compila los colores de sintaxis
+# Qué compilador de C usar. Su nombre empieza por el tipo de procesador, que da
+# "uname -m": x86_64 en la mayoría de PCs, aarch64 en los ARM.
+export CC="$entorno/bin/$(uname -m)-conda-linux-gnu-cc"   # compila los colores de sintaxis
 # Le dice a Neovim que su configuración es ~/.config/code-t y no ~/.config/nvim.
 export NVIM_APPNAME=code-t
 # exec sustituye este script por Neovim. "$@" le pasa todo lo que escribiste

@@ -62,6 +62,9 @@ paso "1/5 Código de code-t"
 git=("$entorno/bin/git" -C "$proyecto")
 # @{u} es la rama remota de la que viene esta. Sin remoto no hay nada que bajar.
 if "${git[@]}" rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then
+  # La actualización anterior cambió lazy-lock.json y git lo tomaría por un cambio tuyo
+  # que impide bajar el nuevo. Se deja como estaba: el paso 4 lo vuelve a escribir.
+  "${git[@]}" checkout -- config/lazy-lock.json
   # --ff-only: solo baja cambios si no chocan con los tuyos. Si chocan, avisa y sigue.
   "${git[@]}" pull --ff-only || aviso "No he podido bajar cambios: tienes cambios propios. Sigo con lo demás."
 else

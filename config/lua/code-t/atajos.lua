@@ -71,7 +71,8 @@ M.lista = {
     -- Abre o cierra la terminal. Ctrl+ñ no llega desde todos los terminales.
     { 'Ctrl+ñ, Ctrl+`, Alt+T', { '<C-ñ>', '<C-S-ñ>', '<C-`>', '<C-S-`>', '<A-t>' }, A.terminal, 'Terminal integrada', true },
     -- Abre o cierra la ventana del centro con las carpetas y sus archivos.
-    { 'Ctrl+Tab, Ctrl+Shift+Tab', { '<C-Tab>', '<C-S-Tab>' }, A.selector, 'Selector de archivos', true },
+    -- Konsole se queda Ctrl+Tab (vuelve a su última pestaña): por eso también Alt+A.
+    { 'Ctrl+Tab, Alt+A', { '<C-Tab>', '<C-S-Tab>', '<A-a>', '<A-S-a>' }, A.selector, 'Selector de archivos', true },
     -- Pasa a la pestaña siguiente.
     { 'Ctrl+PgDn', { '<C-PageDown>' }, A.pestana_siguiente, 'Pestaña siguiente' },
     -- Pasa a la anterior.

@@ -6,7 +6,7 @@ terminal integrada.
 
 ## Instalación rápida
 
-Necesitas Linux (procesador x86_64) y conda ([Miniconda](https://docs.conda.io/projects/miniconda/) o [Miniforge](https://github.com/conda-forge/miniforge)).
+Necesitas Linux (procesador x86_64 o ARM) y conda ([Miniconda](https://docs.conda.io/projects/miniconda/) o [Miniforge](https://github.com/conda-forge/miniforge)).
 
 ```bash
 git clone https://github.com/alejandrc044/Code-t.git
@@ -20,8 +20,8 @@ ver los atajos. Para salir, pulsa **Esc** y escribe `/exit`.
 Para ponerlo al día más adelante, ejecuta `./update.sh` en la misma carpeta.
 
 > Si no tienes `wl-clipboard` ni `xclip` (para copiar y pegar), `install.sh`
-> ofrece instalarlo con `dnf` (Fedora). En otras distribuciones, instálalo con
-> tu gestor de paquetes (`apt`, `pacman`...).
+> ofrece instalarlo con el gestor de tu distribución (`apt`, `dnf`, `pacman` o
+> `zypper`). También se ofrece a añadir `code-t` al PATH si hace falta.
 
 ## Índice
 
@@ -181,7 +181,7 @@ Cómo se relacionan los más importantes:
 | `~/.local/share/code-t/` | plugins, servidores y colores de sintaxis |
 | `~/.local/state/code-t/` | tus preferencias (`ajustes.json`), la última posición en cada archivo, registros y copias de recuperación (carpeta swap) |
 | `~/.cache/code-t/` | datos temporales y dónde está conda |
-| `(conda)/envs/code-terminal/` | Neovim, Node, git, ripgrep, fd, compilador, Python, Go y Java |
+| `(conda)/envs/code-terminal/` | Neovim, Node, git, ripgrep, fd, compilador, Python, Go, Java y clangd |
 
 Tu configuración normal de Neovim (`~/.config/nvim`), si algún día la tienes, no
 se toca: son carpetas distintas.
@@ -204,9 +204,10 @@ no envían, como Ctrl+ñ, tienen además otra con Alt.
 Dentro de la terminal integrada, Ctrl+letra va a la terminal. Así Ctrl+C sigue
 parando programas.
 
-**Ctrl+Tab** abre en el centro de la pantalla el selector de archivos: las
-carpetas y sus archivos. Te mueves con las flechas o el ratón, Enter o un clic
-abre, Retroceso sube a la carpeta de arriba, y Esc o Ctrl+Tab lo cierran.
+**Ctrl+Tab** o **Alt+A** abre en el centro de la pantalla el selector de
+archivos: las carpetas y sus archivos. Te mueves con las flechas o el ratón,
+Enter o un clic abre, Retroceso sube a la carpeta de arriba, y Esc o la misma
+tecla lo cierran.
 
 ### 7.3 Barra de comandos
 
@@ -338,7 +339,8 @@ el mismo resultado y no se rompe porque un plugin haya cambiado.
 
 1. Crea el entorno conda `code-terminal`, o lo reutiliza, e instala lo que
    necesita desde conda-forge.
-2. Comprueba el portapapeles. Solo si falta, pregunta antes de usar sudo.
+2. Comprueba el portapapeles. Solo si falta, pregunta antes de usar sudo
+   para instalarlo con el gestor de tu distribución.
 3. Copia `config/` a `~/.config/code-t`. Si la que había es distinta, la guarda
    antes como `~/.config/code-t.copia-FECHA`.
 4. Copia el comando a `~/.local/bin`.
@@ -409,16 +411,15 @@ añádela también en `idioma.lua`.
 - Konsole se queda por defecto con varias combinaciones Ctrl+Shift, como copiar,
   pegar o cerrar la pestaña. En esos casos usa la forma sin Shift.
 - herdr usa Ctrl+B como tecla propia. Para el explorador, usa Alt+B.
-- Alt+Tab no llega a code-t: KDE la usa para cambiar de ventana. Por eso el
-  selector de archivos (la ventana del centro) va con Ctrl+Tab, y cambiar de
-  pestaña con Ctrl+RePág / Ctrl+AvPág.
+- Alt+Tab no llega a code-t: KDE la usa para cambiar de ventana. Ctrl+Tab
+  tampoco llega en Konsole, que la usa para volver a su última pestaña. Por eso
+  el selector de archivos (la ventana del centro) va también con Alt+A, y cambiar
+  de pestaña con Ctrl+RePág / Ctrl+AvPág.
 - Ctrl+D aplica el cambio en los demás sitios al pulsar Esc, no mientras
   escribes. Si pegas texto justo después de Ctrl+D se puede perder.
 - Rust solo tiene colores hasta que instales Rust (cargo).
 - No se recuerda la última línea de los archivos que están en `/tmp`.
 - Quitar o poner los iconos necesita volver a abrir code-t.
-- `install.sh` usa `dnf` (Fedora) si falta el portapapeles, y el comando solo
-  funciona en procesadores x86_64.
 
 ## 13. Si algo falla
 

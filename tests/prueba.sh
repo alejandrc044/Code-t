@@ -198,6 +198,9 @@ teclas '<C-Tab>' 1; es "Ctrl+Tab abre el selector" "$(lua "$flotante")" "neo-tre
 teclas '<Esc>' .6; es "Esc cierra el selector" "$(ver 'expand("%:t")')" "b.txt"
 # Ctrl+Tab otra vez lo abre, y otra vez lo cierra.
 teclas '<C-Tab>' 1; teclas '<C-Tab>' .6; es "Ctrl+Tab lo cierra" "$(ver 'expand("%:t")')" "b.txt"
+# Alt+A hace lo mismo (para Konsole, que se queda Ctrl+Tab).
+teclas '<A-a>' 1; es "Alt+A abre el selector" "$(lua "$flotante")" "neo-tree:true"
+teclas '<A-a>' .6; es "Alt+A lo cierra" "$(ver 'expand("%:t")')" "b.txt"
 # Con las flechas sube de b.txt a a.txt y Enter lo abre (y el selector se cierra).
 teclas '<C-Tab>' 1; teclas '<Up><CR>' .8; es "flecha y Enter abren" "$(ver 'expand("%:t")') $(lua "$flotante")" "a.txt text:false"
 # Abre el buscador de archivos.
