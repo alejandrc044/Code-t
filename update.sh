@@ -66,7 +66,15 @@ if "${git[@]}" rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then
   # que impide bajar el nuevo. Se deja como estaba: el paso 4 lo vuelve a escribir.
   "${git[@]}" checkout -- config/lazy-lock.json
   # --ff-only: solo baja cambios si no chocan con los tuyos. Si chocan, avisa y sigue.
+  # Apunta la huella de este archivo antes de bajar, para saber si cambia.
+  antes="$(cksum < "$proyecto/update.sh")"
   "${git[@]}" pull --ff-only || aviso "No he podido bajar cambios: tienes cambios propios. Sigo con lo demás."
+  # Si ha llegado un update.sh nuevo, lo arranca en lugar de seguir con este viejo.
+  # exec cambia este programa por el nuevo. No se repite: la segunda vez no baja nada.
+  if [[ "$(cksum < "$proyecto/update.sh")" != "$antes" ]]; then
+    echo "Ha llegado una versión nueva de update.sh: la arranco."
+    exec bash "$proyecto/update.sh"
+  fi
 else
   echo "Este proyecto no tiene repositorio remoto: se usa el código tal como está."
 fi
