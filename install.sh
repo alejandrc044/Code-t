@@ -133,7 +133,9 @@ fi
 rm -f "$registro"
 
 # fc-list muestra las fuentes instaladas y grep busca una "Nerd Font" entre ellas.
-if ! fc-list | grep -i 'nerd font' >/dev/null; then
+# Sin fc-list (fontconfig) no hay escritorio, por ejemplo al entrar por SSH: la
+# fuente la pone el ordenador que muestra la terminal, así que se salta este paso.
+if command -v fc-list >/dev/null && ! fc-list | grep -i 'nerd font' >/dev/null; then
   # No hay ninguna: avisa.
   aviso "No tienes ninguna Nerd Font: los iconos no se verán bien."
   # Ofrece descargar una.
