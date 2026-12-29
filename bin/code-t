@@ -1,32 +1,71 @@
 #!/usr/bin/env bash
 # code-t: abre el editor con el Neovim del entorno conda "code-terminal".
+#
+# GUÍA RÁPIDA PARA LEER ESTE ARCHIVO (está escrito en Bash)
+#   nombre="valor"     crea una variable; se usa con $nombre
+#   $(orden)           ejecuta la orden y usa lo que escriba
+#   ${A:-B}            usa A y, si está vacía, B
+#   a && b             hace b solo si a ha ido bien
+#   a || b             hace b solo si a ha fallado
+#   [[ -x archivo ]]   "¿existe y se puede ejecutar?"
+#   > archivo          guarda la salida en un archivo
+#   2>/dev/null        esconde los mensajes de error
+#   >&2                escribe en la salida de errores
+#   export NOMBRE      deja la variable a los programas que se abran después
+#
+# La primera línea del archivo (#!) indica que se ejecuta con Bash.
+#
+# Modo estricto: se para si algo falla (-e), si se usa una variable que no existe
+# (-u) o si falla una parte de una cadena de órdenes (pipefail).
 set -euo pipefail
 
+# Archivo donde se apunta dónde está conda: ~/.cache/code-t/conda-base
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/code-t/conda-base"
+# Lee lo apuntado la última vez. "|| true" evita que se pare si no existe.
 base="$(cat "$cache" 2>/dev/null || true)"
 # `conda info` tarda cerca de 1 s: se guarda y solo se repite si deja de valer.
 # Puede haber varios conda en el PC: vale el que tenga el entorno.
+# Si en ese sitio no está Neovim, hay que volver a buscar.
 if [[ ! -x "$base/envs/code-terminal/bin/nvim" ]]; then
+  # Prueba, por orden: el conda activo, el del PATH y los sitios habituales.
   for conda in "${CONDA_EXE:-conda}" conda "$HOME"/{miniconda3,miniforge3,anaconda3}/bin/conda; do
+    # Pregunta a cada uno por su carpeta. Si no responde, pasa al siguiente.
     base="$("$conda" info --base 2>/dev/null)" || continue
+    # Si ese conda no tiene nuestro entorno, pasa al siguiente.
     [[ -x "$base/envs/code-terminal/bin/nvim" ]] || continue
+    # Encontrado. Crea la carpeta donde se apunta: %/* quita el nombre del archivo.
     mkdir -p "${cache%/*}"
+    # Apunta la respuesta para la próxima vez.
     printf '%s\n' "$base" > "$cache"
+    # Deja de buscar.
     break
   done
 fi
+# Carpeta completa del entorno.
 entorno="$base/envs/code-terminal"
+# Última comprobación: si no hay Neovim, no se puede seguir.
 if [[ ! -x "$entorno/bin/nvim" ]]; then
+  # Lo explica...
   echo "code-t: no encuentro el entorno conda code-terminal con Neovim. Ejecuta install.sh." >&2
+  # ...y termina con código 1, que significa "ha habido un error".
   exit 1
 fi
 
 # Se guarda el entorno del usuario para pyright y la terminal integrada.
+# El PATH de ahora, antes de cambiarlo.
 export CODE_T_PATH="$PATH"
+# El Python de ahora: "command -v" dice dónde está un programa.
 CODE_T_PYTHON="$(command -v python3 || command -v python || true)"
+# Lo deja disponible para Neovim, que se lo pasa a pyright.
 export CODE_T_PYTHON
 
+# Pone primero los programas del entorno: Node, git, ripgrep...
+# Solo cambia para code-t, no para tu terminal.
 export PATH="$entorno/bin:$PATH"
+# Qué compilador de C usar.
 export CC="$entorno/bin/x86_64-conda-linux-gnu-cc"   # compila los colores de sintaxis
+# Le dice a Neovim que su configuración es ~/.config/code-t y no ~/.config/nvim.
 export NVIM_APPNAME=code-t
+# exec sustituye este script por Neovim. "$@" le pasa todo lo que escribiste
+# detrás de "code-t".
 exec "$entorno/bin/nvim" "$@"
