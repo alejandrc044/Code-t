@@ -354,7 +354,8 @@ así que funciona igual en cualquier distribución de Linux. Hace cinco pasos:
 1. Baja los cambios de este repositorio de GitHub (`git pull`). Si tienes
    cambios propios que chocan, avisa y sigue con lo demás.
 2. Actualiza los programas del entorno conda, desde conda-forge.
-3. Copia `config/` y el comando, como `install.sh` (con la misma copia de seguridad).
+3. Ejecuta `install.sh`, que instala lo que la versión nueva necesite por
+   primera vez (programas de conda, configuración, comando, plugins, servidores).
 4. Actualiza los plugins y copia el nuevo `config/lazy-lock.json` al proyecto.
 5. Actualiza servidores de lenguaje y colores. Si algo falla, se para.
 

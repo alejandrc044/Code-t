@@ -75,20 +75,11 @@ paso "2/5 Programas del entorno conda"
 # --all: pone al día todos los programas del entorno, solo desde conda-forge.
 "$conda" update -y -p "$entorno" -c conda-forge --override-channels --all
 
-paso "3/5 Configuración y comando"
-# Si cambiaste a mano la configuración instalada, se guarda una copia antes de cambiarla.
-if [[ -d "$config" ]] && ! diff -rq "$proyecto/config" "$config" >/dev/null; then
-  # El nombre lleva la fecha y la hora, para no pisar copias anteriores.
-  copia="$config.copia-$(date +%Y%m%d-%H%M%S)"
-  # La aparta (los plugins no están aquí, sino en ~/.local/share/code-t).
-  mv "$config" "$copia"
-  aviso "Tu configuración anterior está en $copia"
-fi
-# Copia la configuración del proyecto encima de la instalada.
-mkdir -p "$config"
-cp -r "$proyecto/config/." "$config/"
-# Instala el comando por si ha cambiado. 755 = se puede ejecutar.
-install -Dm755 "$proyecto/bin/code-t" "$code_t"
+paso "3/5 Lo que traiga de nuevo esta versión (install.sh)"
+# install.sh instala lo que falte: programas de conda que la versión nueva use
+# por primera vez, la configuración, el comando, plugins y servidores. Lo que ya
+# está bien no lo toca, y solo pregunta si falta algo (portapapeles, PATH, fuente).
+"$proyecto/install.sh"
 
 paso "4/5 Plugins"
 # "Lazy! sync": baja la última versión de cada plugin y espera a que acabe (el "!").
